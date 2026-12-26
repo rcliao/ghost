@@ -6,6 +6,20 @@ on:
   pull_request:
 
 jobs:
+  # The log is public, so the check names files, never the text. It reads
+  # every commit, not only the net diff: a name added and then removed in the
+  # same pull request would still be in the public history.
+  privacy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: No private names or chat IDs in new commits
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: bash scripts/check-pii.sh "$BASE" "$HEAD"
   test:
     runs-on: ubuntu-latest
     steps:
